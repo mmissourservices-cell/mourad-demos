@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Master Demo — Mobile Menu & WhatsApp Booking</title>
+  <meta name="description" content="Mobile-first single-page website and digital QR menu with direct WhatsApp ordering & booking." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8f7f4;
+      --surface: #ffffff;
+      --text: #161616;
+      --muted: #5c5c66;
+      --border: #e8e6e1;
+      --accent: #1b4332;
+      --accent-soft: #e9f3ee;
+      --wa: #25d366;
+      --wa-dark: #1da851;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(17, 24, 39, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 104px;
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(145deg, var(--accent) 0%, #102a1f 100%);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 26px 20px 22px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: -40% -20% auto auto;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(6px);
+      color: #fff;
+    }
+
+    .hero h1 {
+      font-size: 26px;
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .hero-sub {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.86);
+      margin-bottom: 16px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .meta-item {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+
+    .meta-label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.75;
+      margin-bottom: 2px;
+    }
+
+    .btn-wa {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 13px;
+      background: var(--wa);
+      color: #092612;
+      font-weight: 800;
+      font-size: 15px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-wa:hover, .btn-wa:active {
+      background: #2ee070;
+      transform: translateY(-1px);
+    }
+
+    .btn-wa svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    /* Section Header & Filter Tabs */
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 22px 2px 12px;
+    }
+
+    .section-head h2 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .section-hint {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Menu / Services List */
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.025);
+    }
+
+    .item-info { min-width: 0; flex: 1; }
+
+    .item-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .item-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .item-price {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .qty-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-add {
+      border: 1.5px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .btn-qty {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-qty.plus {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .qty-num {
+      font-size: 14px;
+      font-weight: 700;
+      min-width: 18px;
+      text-align: center;
+    }
+
+    /* Info Card */
+    .info-card {
+      margin-top: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .info-card strong { color: var(--text); }
+    .info-row { margin-bottom: 8px; }
+    .info-row:last-child { margin-bottom: 0; }
+
+    .demo-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 18px;
+      padding: 6px;
+    }
+
+    /* Floating Sticky WhatsApp Bar */
+    .floating-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+
+    .floating-inner {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .cart-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .cart-summary strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <div class="badge-row">
+        <span class="badge" id="bizCategory">Café & Kitchen</span>
+        <span class="badge" id="bizStatus">Open Today</span>
+      </div>
+      <h1 id="bizName">Atlas Coffee House</h1>
+      <p class="hero-sub" id="bizTagline">Freshly roasted specialty coffee, handmade pastries, and quick takeaway — order directly via WhatsApp.</p>
+
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">Location</span>
+          <strong id="bizLocation">Casablanca, Morocco</strong>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Hours</span>
+          <strong id="bizHours">Daily • 08:00 – 22:00</strong>
+        </div>
+      </div>
+
+      <a id="heroWaBtn" class="btn-wa" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.59 5.96L0 24l6.29-1.65a11.88 11.88 0 0 0 5.77 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.73.98 1-3.64-.24-.37a9.88 9.88 0 0 1-1.52-5.26c0-5.46 4.44-9.9 9.9-9.9 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7c0 5.46-4.44 9.88-9.91 9.88zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.48-1.75-1.65-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+        </svg>
+        <span>Order / Book on WhatsApp</span>
+      </a>
+    </header>
+
+    <section aria-label="Menu and Services">
+      <div class="section-head">
+        <h2>Menu & Services</h2>
+        <span class="section-hint">Tap + to build your order</span>
+      </div>
+
+      <div class="tabs" id="categoryTabs" role="tablist"></div>
+      <div class="menu-list" id="menuList"></div>
+    </section>
+
+    <section class="info-card" aria-label="Business Information">
+      <div class="info-row"><strong>Address:</strong> <span id="infoAddress">Casablanca, Morocco (Demo Template)</span></div>
+      <div class="info-row"><strong>Hours:</strong> <span id="infoHours">Mon – Sun: 08:00 – 22:00</span></div>
+      <div class="info-row"><strong>Direct WhatsApp:</strong> Fast confirmation & zero commission fees.</div>
+    </section>
+
+    <footer class="demo-footer">
+      Live Mobile Demo Preview • Built by Mourad Missour
+    </footer>
+  </main>
+
+  <div class="floating-bar">
+    <div class="floating-inner">
+      <div class="cart-summary" id="cartSummary" style="display:none;">
+        <span id="cartCount">0 items selected</span>
+        <strong id="cartTotal">$0.00</strong>
+      </div>
+      <a id="floatingWaBtn" class="btn-wa" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.59 5.96L0 24l6.29-1.65a11.88 11.88 0 0 0 5.77 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.73.98 1-3.64-.24-.37a9.88 9.88 0 0 1-1.52-5.26c0-5.46 4.44-9.9 9.9-9.9 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7c0 5.46-4.44 9.88-9.91 9.88zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.48-1.75-1.65-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+        </svg>
+        <span id="floatingWaLabel">Order / Book on WhatsApp</span>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      businessName: "Atlas Coffee House",
+      whatsappNumber: "212600000000", // Replace with client's real WhatsApp number (digits only)
+      currency: "MAD",
+      defaultMessage: "Hello! I would like to place an order / book via your website.",
+      items: [
+        { id: 1, category: "Coffee", name: "Spanish Latte", desc: "Double espresso with condensed milk & ice", price: 32 },
+        { id: 2, category: "Coffee", name: "Flat White", desc: "Velvety micro-foam over rich espresso", price: 26 },
+        { id: 3, category: "Coffee", name: "Iced Matcha Latte", desc: "Ceremonial grade matcha with oat or whole milk", price: 38 },
+        { id: 4, category: "Bakery", name: "Butter Croissant", desc: "Baked fresh every morning with French butter", price: 18 },
+        { id: 5, category: "Bakery", name: "Pistachio Cookie", desc: "Warm soft-baked cookie with roasted pistachio cream", price: 24 },
+        { id: 6, category: "Breakfast", name: "Avocado Toast", desc: "Sourdough, smashed avocado, poached egg & chili flakes", price: 52 }
+      ]
+    };
+
+    let activeCategory = "All";
+    const cart = {};
+
+    const categories = ["All", ...new Set(CONFIG.items.map(i => i.category))];
+    const tabsEl = document.getElementById("categoryTabs");
+    const listEl = document.getElementById("menuList");
+    const cartSummaryEl = document.getElementById("cartSummary");
+    const cartCountEl = document.getElementById("cartCount");
+    const cartTotalEl = document.getElementById("cartTotal");
+    const heroWaBtn = document.getElementById("heroWaBtn");
+    const floatingWaBtn = document.getElementById("floatingWaBtn");
+    const floatingWaLabel = document.getElementById("floatingWaLabel");
+
+    function formatPrice(val) {
+      return `${val} ${CONFIG.currency}`;
+    }
+
+    function buildWaUrl(text) {
+      return `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`;
+    }
+
+    function updateWhatsAppLinks() {
+      const selected = CONFIG.items.filter(item => cart[item.id] > 0);
+      heroWaBtn.href = buildWaUrl(CONFIG.defaultMessage);
+
+      if (selected.length === 0) {
+        cartSummaryEl.style.display = "none";
+        floatingWaLabel.textContent = "Order / Book on WhatsApp";
+        floatingWaBtn.href = buildWaUrl(CONFIG.defaultMessage);
+        return;
+      }
+
+      const totalCount = selected.reduce((sum, i) => sum + cart[i.id], 0);
+      const totalPrice = selected.reduce((sum, i) => sum + i.price * cart[i.id], 0);
+      const lines = selected.map(i => `- ${cart[i.id]}x ${i.name} (${formatPrice(i.price * cart[i.id])})`);
+      const msg = `Hello ${CONFIG.businessName}! I'd like to order:\n${lines.join("\n")}\nTotal: ${formatPrice(totalPrice)}`;
+
+      cartSummaryEl.style.display = "flex";
+      cartCountEl.textContent = `${totalCount} ${totalCount === 1 ? "item" : "items"} selected`;
+      cartTotalEl.textContent = formatPrice(totalPrice);
+      floatingWaLabel.textContent = `Send Order on WhatsApp (${formatPrice(totalPrice)})`;
+      floatingWaBtn.href = buildWaUrl(msg);
+    }
+
+    function renderTabs() {
+      tabsEl.innerHTML = categories.map(cat => `
+        <button class="tab-btn ${cat === activeCategory ? "active" : ""}" data-cat="${cat}" role="tab" aria-selected="${cat === activeCategory}">
+          ${cat}
+        </button>
+      `).join("");
+
+      tabsEl.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          renderTabs();
+          renderItems();
+        });
+      });
+    }
+
+    function renderItems() {
+      const visible = activeCategory === "All"
+        ? CONFIG.items
+        : CONFIG.items.filter(i => i.category === activeCategory);
+
+      listEl.innerHTML = visible.map(item => {
+        const qty = cart[item.id] || 0;
+        const controls = qty === 0
+          ? `<button class="btn-add" data-action="add" data-id="${item.id}">+ Add</button>`
+          : `<div class="qty-control">
+               <button class="btn-qty" data-action="dec" data-id="${item.id}" aria-label="Remove one">−</button>
+               <span class="qty-num">${qty}</span>
+               <button class="btn-qty plus" data-action="add" data-id="${item.id}" aria-label="Add one">+</button>
+             </div>`;
+
+        return `
+          <article class="item-card">
+            <div class="item-info">
+              <h3 class="item-title">${item.name}</h3>
+              <p class="item-desc">${item.desc}</p>
+              <div class="item-price">${formatPrice(item.price)}</div>
+            </div>
+            ${controls}
+          </article>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll("[data-action]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.dataset.id);
+          if (btn.dataset.action === "add") {
+            cart[id] = (cart[id] || 0) + 1;
+          } else {
+            cart[id] = Math.max(0, (cart[id] || 0) - 1);
+          }
+          renderItems();
+          updateWhatsAppLinks();
+        });
+      });
+    }
+
+    renderTabs();
+    renderItems();
+    updateWhatsAppLinks();
+  </script>
+</body>
+          </html>
